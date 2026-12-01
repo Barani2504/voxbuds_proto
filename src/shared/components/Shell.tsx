@@ -87,10 +87,10 @@ function ShellInner({ tab, children, immersive, bare, scroll = true, hideTabs, o
       ref={root}
       data-motion={app.motionLevel}
       style={moodVars(app.mood) as React.CSSProperties}
-      className={`vb-root ${app.theme === 'light' ? 'light' : ''} ${still ? 'vm-still' : ''} relative flex h-screen w-full overflow-hidden bg-bg font-sans text-ink`}
+      className={`vb-root ${app.theme === 'light' ? 'light' : ''} ${still ? 'vm-still' : ''} relative flex h-dvh w-full overflow-hidden bg-bg font-sans text-ink`}
     >
       {!bare && <Sidebar tab={tab} />}
-      <div className="relative flex min-w-0 flex-1 flex-col">
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
         <motion.main
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
