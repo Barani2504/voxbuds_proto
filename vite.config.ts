@@ -7,6 +7,7 @@ import { defineConfig } from 'vite'
 const root = dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
+  base: process.env.GITHUB_PAGES === 'true' ? '/voxbuds_proto/' : '/',
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
