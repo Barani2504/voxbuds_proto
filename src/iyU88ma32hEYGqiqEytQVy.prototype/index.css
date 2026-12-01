@@ -1,0 +1,245 @@
+/* @import url() FONT IMPORTS MUST ALWAYS BE AT THE VERY TOP OF THIS FILE, ABOVE THE TAILWIND IMPORT — DO NOT DELETE THIS COMMENT */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap');
+
+/* CRITICAL: THE FOLLOWING TAILWIND IMPORT MUST NEVER BE DELETED — DO NOT DELETE THIS COMMENT */
+@import 'tailwindcss';
+/* END TAILWIND IMPORTS — ALL OTHER CSS MUST GO BELOW THIS LINE */
+
+@custom-variant light (&:where(.light, .light *));
+
+@theme inline {
+  --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-flex: 'Roboto Flex', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+
+  /* Vox Motion: the radius scale breathes with the Mood Compass (soft when calm, crisp when energetic). */
+  --radius-lg: calc(0.5rem * var(--vm-r, 1));
+  --radius-xl: calc(0.75rem * var(--vm-r, 1));
+  --radius-2xl: calc(1rem * var(--vm-r, 1));
+  --radius-3xl: calc(1.5rem * var(--vm-r, 1));
+
+  --color-bg: var(--vb-bg);
+  --color-surface: var(--vb-surface);
+  --color-raised: var(--vb-raised);
+  --color-glass: var(--vb-glass);
+  --color-line: var(--vb-line);
+  --color-ink: var(--vb-ink);
+  --color-muted: var(--vb-muted);
+  --color-faint: var(--vb-faint);
+  --color-accent: var(--vb-accent);
+
+  --color-violet: #7c3aed;
+  --color-magenta: #ec4899;
+  --color-cyan: #22d3ee;
+  --color-ok: #34d399;
+  --color-warn: #fbbf24;
+  --color-danger: #f43f5e;
+}
+
+:root,
+.vb-root {
+  --vb-bg: #0b0b12;
+  --vb-surface: #13131d;
+  --vb-raised: #1b1b28;
+  --vb-glass: rgba(255, 255, 255, 0.055);
+  --vb-line: rgba(255, 255, 255, 0.09);
+  --vb-ink: #f5f5fa;
+  --vb-muted: #a5a5ba;
+  --vb-faint: #74748a;
+  --vb-accent: oklch(0.78 0.14 var(--vm-hue, 295));
+  --vb-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.vb-root.light {
+  --vb-bg: #f6f5fb;
+  --vb-surface: #ffffff;
+  --vb-raised: #eeedf6;
+  --vb-glass: rgba(255, 255, 255, 0.72);
+  --vb-line: rgba(20, 16, 40, 0.09);
+  --vb-ink: #14121f;
+  --vb-muted: #5b5870;
+  --vb-faint: #8a879c;
+  --vb-accent: oklch(0.5 0.2 var(--vm-hue, 295));
+}
+
+/* ───────────── Vox Motion ───────────── */
+
+/* Registered so the Mood-Morph can interpolate them: the whole UI glides between moods over 600ms. */
+@property --vm-r {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --vm-hue {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 295;
+}
+@property --vm-glow {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 24;
+}
+@property --vm-tempo {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+.vb-root {
+  --beat: 0;
+  --bass: 0;
+  --energy: 0.5;
+  --vm-mood-color: oklch(0.72 0.17 var(--vm-hue));
+  transition:
+    --vm-r 600ms cubic-bezier(0.23, 1, 0.32, 1),
+    --vm-hue 600ms cubic-bezier(0.23, 1, 0.32, 1),
+    --vm-glow 600ms cubic-bezier(0.23, 1, 0.32, 1),
+    --vm-tempo 600ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Cards that follow the mood: radius from --vm-r, glow from --vm-glow, nudged ≤6% by the beat. */
+.vm-card {
+  border-radius: calc(28px * var(--vm-r));
+}
+.vm-glow {
+  box-shadow: 0 18px calc(var(--vm-glow) * (1 + var(--beat) * 0.06) * 1px) calc(var(--vm-glow) * -0.45px)
+    color-mix(in srgb, var(--vm-mood-color) 55%, transparent);
+}
+/* BeatClock pulse: never more than 2% scale. */
+.vm-beat {
+  transform: scale(calc(1 + var(--beat) * 0.02));
+}
+.vm-beat-glow {
+  opacity: calc(0.55 + var(--bass) * 0.06);
+}
+
+/* Prism Glass: violet→cyan chromatic edge that shifts against the specular highlight. */
+.vm-prism {
+  position: relative;
+  isolation: isolate;
+}
+.vm-prism-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  padding: 1px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.vm-prism.glass {
+  border-color: transparent;
+}
+
+/* Kinetic lyrics: section typography glides between calm and high energy. */
+.vm-lyric {
+  font-family: var(--font-flex);
+  transition:
+    font-variation-settings 600ms cubic-bezier(0.23, 1, 0.32, 1),
+    letter-spacing 600ms cubic-bezier(0.23, 1, 0.32, 1),
+    word-spacing 600ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Still: everything CSS-driven stops; framer transforms are already off via MotionConfig. */
+.vm-still .vm-beat {
+  transform: none;
+}
+.vm-still *,
+.vm-still *::before,
+.vm-still *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+.vm-flex {
+  font-family: var(--font-flex);
+  font-optical-sizing: auto;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  background: var(--vb-bg);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.vb-grad {
+  background-image: linear-gradient(120deg, #7c3aed 0%, #ec4899 55%, #22d3ee 100%);
+}
+.vb-grad-text {
+  background-image: linear-gradient(100deg, #a78bfa 0%, #ec4899 50%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.vb-grad-border {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--vb-surface), var(--vb-surface)) padding-box,
+    linear-gradient(120deg, #7c3aed, #ec4899, #22d3ee) border-box;
+}
+.glass {
+  background: var(--vb-glass);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--vb-line);
+}
+.glow-violet {
+  box-shadow: 0 10px 40px -10px rgba(124, 58, 237, 0.55);
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background: var(--vb-raised);
+}
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  animation: vb-shimmer 1.4s linear infinite;
+}
+@keyframes vb-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+input[type='range'].vb-range {
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--vb-line);
+}
+input[type='range'].vb-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
